@@ -5,6 +5,7 @@ You're setting up MailSmüsh for the person you're working with: a Mac app that 
 ## 1. Check the Mac
 
 - Run `uname -s`. If it doesn't print `Darwin`, stop and tell them kindly that MailSmüsh only runs on a Mac.
+- Run `sw_vers -productVersion`. MailSmüsh needs macOS 13 (Ventura) or later. If it's older, tell them kindly, and that updating macOS (System Settings → General → Software Update) would let them use it.
 - Run `node -v`. MailSmüsh needs Node.js 18 or later to build. If it's missing or older: if Homebrew is installed (`brew -v`), offer to run `brew install node`; otherwise ask them to download the "LTS" installer for macOS from https://nodejs.org, run it, and tell you when it's done.
 
 ## 2. Get the code
@@ -31,7 +32,7 @@ Ask these together (with AskUserQuestion if you have it):
 
 ## 5. Build and install
 
-Run `bash build-local.sh` in the source folder, adding `--default-mail-app` if they said yes to step 3.5. Tell them it takes a few minutes: it downloads what it needs, builds the app and copies it to Applications. If an older MailSmüsh is open, ask them to quit it first.
+Run `bash build-local.sh` in the source folder, adding `--default-mail-app` if they said yes to step 3.5. Tell them it takes a few minutes: it downloads what it needs, builds the app and copies it to Applications. If MailSmüsh is open, the build closes it while it swaps the app and reopens it at the end, with every account still signed in.
 
 If the build fails, read the error and fix what you can (most often an old Node.js version, or no internet connection). Don't change the app's code to get round an error without asking them.
 
@@ -42,5 +43,5 @@ Run `open /Applications/MailSmush.app`, and tell them:
 - Explain how to make signing in very fast in the long run. Every so often Google asks each account to sign in again. Right after their first sign-in, MailSmüsh offers to save the password in the Mac's keychain: if they say yes, then whenever Google asks again they just touch the fingerprint sensor (Touch ID) and MailSmüsh fills the password in for them. Their password stays in the Mac's own keychain and doesn't go anywhere else. It's their choice, and it's worth saying yes on a Mac they don't share. (On a Mac without Touch ID it asks for the Mac's login password instead.)
 - To keep it in the Dock, right-click its icon, then Options → Keep in Dock.
 - To change accounts, pictures or the app icon later, they can ask Claude Code ("add an account to MailSmüsh", "change the MailSmüsh app icon to this picture"). Edit `renderer/accounts.js` or `images/custom-icon.png` and run `bash build-local.sh` again. To go back to the hedgehog, delete `images/custom-icon.png` and rebuild.
-- To update it, they paste the same setup line again: their accounts, pictures and app icon are kept.
+- To update it, they paste the same setup line again: their accounts, pictures and app icon are kept, and they stay signed in. After an update, the first time Google asks an account to sign in again, the Mac may ask for its login password before MailSmüsh can fill in the saved password, because the Mac sees the updated app as new. Typing it once and clicking Always Allow stops that for that account.
 - To remove it, drag MailSmüsh from Applications to the Bin.

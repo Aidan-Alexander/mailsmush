@@ -336,8 +336,14 @@ function createSidebar() {
 function createWebviews() {
   const container = document.getElementById('webviews-container');
 
-  // User agent to appear as a regular Chrome browser (helps with Google sign-in and password managers)
-  const userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
+  // Each webview takes its user agent from its account's session, which main.js sets to plain Chrome
+  // with the real engine version (a fixed version here goes stale and Gmail flags the browser as unsupported)
+
+  // Only auto-fill on Google's sign-in page. Reading a saved password from the Keychain makes macOS ask
+  // for your Mac password whenever the app has been rebuilt, so it mustn't happen on every page load.
+  const onSignInPage = (webview) => {
+    try { return new URL(webview.getURL()).hostname === 'accounts.google.com'; } catch { return false; }
+  };
 
   accounts.forEach(account => {
     // Gmail webview
@@ -347,7 +353,6 @@ function createWebviews() {
     gmailWebview.setAttribute('partition', `persist:${account.id}`);
     gmailWebview.setAttribute('src', GMAIL_URL);
     gmailWebview.setAttribute('allowpopups', 'true');
-    gmailWebview.setAttribute('useragent', userAgent);
     gmailWebview.setAttribute('webpreferences', 'spellcheck=yes');
 
     // Calendar webview
@@ -357,7 +362,6 @@ function createWebviews() {
     calendarWebview.setAttribute('partition', `persist:${account.id}`);
     calendarWebview.setAttribute('src', CALENDAR_URL);
     calendarWebview.setAttribute('allowpopups', 'true');
-    calendarWebview.setAttribute('useragent', userAgent);
     calendarWebview.setAttribute('webpreferences', 'spellcheck=yes');
 
     container.appendChild(gmailWebview);
@@ -379,7 +383,7 @@ function createWebviews() {
     // Auto-fill email and password when login pages load
     gmailWebview.addEventListener('dom-ready', () => {
       gmailWebview.setAudioMuted(true);
-      if (account.email) {
+      if (account.email && onSignInPage(gmailWebview)) {
         autoFillEmail(gmailWebview, account.email);
         autoFillPassword(gmailWebview, account.id);
       }
@@ -387,7 +391,7 @@ function createWebviews() {
 
     calendarWebview.addEventListener('dom-ready', () => {
       calendarWebview.setAudioMuted(true);
-      if (account.email) {
+      if (account.email && onSignInPage(calendarWebview)) {
         autoFillEmail(calendarWebview, account.email);
         autoFillPassword(calendarWebview, account.id);
       }

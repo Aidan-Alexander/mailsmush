@@ -210,13 +210,13 @@ app.whenReady().then(() => {
     app.dock.setIcon(path.join(__dirname, 'images', 'icon.png'));
   }
 
-  // Strip Electron from user-agent; Google blocks requests that identify as Electron
-  const stripElectronUA = (sess) => {
-    const ua = sess.getUserAgent().replace(/\s*Electron\/[\d.]+/, '');
-    sess.setUserAgent(ua);
-  };
-  stripElectronUA(session.defaultSession);
-  accounts.forEach(acc => stripElectronUA(session.fromPartition(`persist:${acc.id}`)));
+  // Identify as plain Chrome: Google blocks requests that identify as Electron. Use the real engine
+  // version, so Gmail never sees an out-of-date browser as long as Electron itself is kept current.
+  const chromeMajor = process.versions.chrome.split('.')[0];
+  const userAgent = `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Safari/537.36`;
+  app.userAgentFallback = userAgent;
+  session.defaultSession.setUserAgent(userAgent);
+  accounts.forEach(acc => session.fromPartition(`persist:${acc.id}`).setUserAgent(userAgent));
 
   createWindow();
 
